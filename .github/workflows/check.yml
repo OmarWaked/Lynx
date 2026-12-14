@@ -2,21 +2,18 @@ name: Check Lynx
 
 on:
   push:
-    branches: ["**"]
+    branches: [main]
   pull_request:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
-# Branch pushes already test local pull requests. Run PR jobs for forks,
-# whose pushes GitHub does not deliver to this repository.
 jobs:
   web:
-    if: &check github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -44,7 +41,6 @@ jobs:
           retention-days: 7
 
   android:
-    if: *check
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -72,7 +68,7 @@ jobs:
           sudo setfacl -m "u:$(id -un):rw" /dev/kvm
           bash scripts/smoke-android.sh
       - &screen
-        if: always()
+        if: success() || failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           path: "*-screen.png"
@@ -80,7 +76,6 @@ jobs:
           retention-days: 2
 
   ios:
-    if: *check
     runs-on: xcode-27
     timeout-minutes: 20
     steps:
@@ -104,11 +99,11 @@ jobs:
           retention-days: 7
 
       - name: Launch iOS and read the pass from its display
+        timeout-minutes: 7
         run: bash scripts/smoke-ios.sh
       - *screen
 
   firmware:
-    if: *check
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
