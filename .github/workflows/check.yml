@@ -8,12 +8,11 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   web:
+    concurrency:
+      group: ${{ github.workflow }}-web-${{ github.ref }}
+      cancel-in-progress: true
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -41,6 +40,9 @@ jobs:
           retention-days: 7
 
   android:
+    concurrency:
+      group: ${{ github.workflow }}-android-${{ github.ref }}
+      cancel-in-progress: true
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -76,6 +78,9 @@ jobs:
           retention-days: 2
 
   ios:
+    concurrency:
+      group: ${{ github.workflow }}-ios-${{ github.ref }}
+      cancel-in-progress: true
     runs-on: xcode-27
     timeout-minutes: 20
     steps:
@@ -104,6 +109,9 @@ jobs:
       - *screen
 
   firmware:
+    concurrency:
+      group: ${{ github.workflow }}-firmware-${{ github.ref }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
