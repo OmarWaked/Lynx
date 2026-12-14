@@ -1,8 +1,10 @@
-# Lynx
+<h1><img src="src/lynx.png" width="42" height="42" align="absmiddle" alt=""> Lynx</h1>
 
 **One scan at checkout puts the whole receipt on your phone.** Show your Lynx pass, let the cashier scan it and watch the register confirm that the app saved every item. Your receipts become a searchable shopping history with brand preferences, estimated restock dates and deals on the sizes you actually buy.
 
 ![The Lynx register reads a shopper QR, sends a grocery receipt, and waits for confirmation. The shopper then saves a matching offer and checks how often they buy oat milk.](docs/checkout.gif)
+
+[Checkout guide](https://github.com/OmarWaked/Lynx/wiki) · [Device setup](docs/devices.md) · [Arduino register](firmware/README.md)
 
 ## Try the checkout
 

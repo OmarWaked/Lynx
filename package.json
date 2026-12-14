@@ -8,6 +8,7 @@
     "node": ">=24"
   },
   "scripts": {
+    "icons": "node scripts/icons.mjs",
     "dev": "concurrently -k -n relay,app \"npm run relay\" \"vite\"",
     "relay": "tsx server/start.ts",
     "build": "tsc --noEmit && vite build",

@@ -215,7 +215,7 @@ header {
   font-size: 31px;
   letter-spacing: -0.07em;
   font-weight: 800;
-  gap: 6px;
+  gap: 9px;
   color: #103c31;
 }
 .modes,
@@ -319,9 +319,9 @@ main {
 }
 .phone-top .brand {
   font-size: 25px;
-  gap: 4px;
+  gap: 7px;
 }
-.phone-top .brand svg {
+.phone-top .brand img {
   width: 30px;
   height: 30px;
 }
@@ -942,8 +942,9 @@ dialog input:not([type="checkbox"]) {
   header .brand {
     font-size: 25px;
   }
-  header .brand svg {
+  header .brand img {
     width: 30px;
+    height: 30px;
   }
 }
 @media (max-width: 600px) {
