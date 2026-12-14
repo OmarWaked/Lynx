@@ -1,0 +1,16 @@
+.DS_Store
+node_modules/
+dist/
+.env*
+!.env.example
+*.local
+*.log
+*.pem
+*.key
+playwright-report/
+test-results/
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+ios/App/CapApp-SPM/symlinks/
