@@ -35,10 +35,17 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run test:e2e
+      - run: npm run demo
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: dist/demo/Lynx.html
+          if-no-files-found: error
+          archive: false
+          retention-days: 7
 
   android:
     if: *check
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - *checkout
@@ -48,7 +55,7 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: gradle
-      - run: sdkmanager "platforms;android-37.0" "build-tools;37.0.0"
+      - run: echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
       - run: npm ci
       - run: npm run build && npx cap sync android
       - run: ./gradlew --no-daemon :app:assembleDebug

@@ -18,3 +18,9 @@ For example, buying two cartons on March 1, 8, 15 and 29 gives gaps of 7, 7 and 
 Each store refreshes its sample circular weekly at local midnight. Grove Market starts on Monday, Orchard Foods on Tuesday and Coast Co-op on Wednesday. Each example offer discounts one package of a specific product, brand and size. The shopper must have bought that combination at any store. An offer is active from its start time up to, but excluding, its expiry time.
 
 The stores, prices and discounts are illustrative. There is no retailer redemption or live coupon feed. To connect a catalog, supply validated `Offer` records to [matchedOffers](../src/domain.ts) in place of [the sample circular](../src/sample.ts). For a real store integration, use stable product identifiers and account for eligible locations, redemption limits and store time zones.
+
+## Buying and running out
+
+The 7, 30 and 90 day views include today, starting at local midnight on the first date in the window. **Units bought per week** equals the packages bought in that period multiplied by seven and divided by the period length. An incomplete purchase history may understate it. The all-time view omits this rate.
+
+**I ran out today** records one local date per product across brands. Use **Undo today’s entry** to remove it. After at least two logged dates, the app reports the median gap in days between entries. These observations are stored independently of receipts. They never change purchase history or inferred restock dates.

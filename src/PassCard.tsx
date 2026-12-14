@@ -60,6 +60,7 @@ export function PassCard({ pass, scanning }: { pass?: Pass; scanning: boolean })
             bgColor="#ffffff"
             fgColor="#102922"
             size={288}
+            style={{ width: "100%", height: "100%" }}
             level="M"
             marginSize={4}
           />

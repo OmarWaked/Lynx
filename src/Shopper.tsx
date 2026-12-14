@@ -18,7 +18,7 @@ import { Deals, Pantry } from "./Pantry.tsx";
 import { PassCard } from "./PassCard.tsx";
 import { RelaySettings } from "./RelaySettings.tsx";
 import { offers, sampleReceipts } from "./sample.ts";
-import { clip, loadHistory, removeReceipt } from "./storage.ts";
+import { clip, loadHistory, markRunout, removeReceipt } from "./storage.ts";
 import { Brand, countLabel, Line, Merchant, Modal, money, shortDate } from "./ui.tsx";
 import { usePass } from "./usePass.ts";
 
@@ -68,6 +68,7 @@ export function Shopper({ scanning, showRegister, scanIndex, onDelivery, demo }:
   const [detail, setDetail] = useState<Receipt>();
   const [fresh, setFresh] = useState(false);
   const [panel, setPanel] = useState<"settings" | "delete">();
+  const [dealReceipt, setDealReceipt] = useState<Receipt>();
   const [query, setQuery] = useState("");
   const [now, setNow] = useState(Date.now);
   const [samples, setSamples] = useState(
@@ -89,6 +90,7 @@ export function Shopper({ scanning, showRegister, scanIndex, onDelivery, demo }:
   const view: View = detail ? "Detail" : tab;
   const navigate = useCallback((next: Tab, receipt?: Receipt, received = false) => {
     setDetail(receipt);
+    setDealReceipt(undefined);
     setFresh(received);
     setTab(next);
     setPanel(undefined);
@@ -207,7 +209,14 @@ export function Shopper({ scanning, showRegister, scanIndex, onDelivery, demo }:
                 </div>
               </div>
               {savings > 0 && (
-                <button type="button" className="primary accent" onClick={() => navigate("Deals")}>
+                <button
+                  type="button"
+                  className="primary accent"
+                  onClick={() => {
+                    navigate("Deals");
+                    setDealReceipt(detail);
+                  }}
+                >
                   {countLabel(savings, "matching deal")}
                   <ArrowRight size={18} />
                 </button>
@@ -285,9 +294,19 @@ export function Shopper({ scanning, showRegister, scanIndex, onDelivery, demo }:
               )}
             </>
           )}
-          {view === "Pantry" && <Pantry receipts={receipts} now={now} />}
+          {view === "Pantry" && (
+            <Pantry
+              receipts={receipts}
+              now={now}
+              runouts={history?.runouts ?? []}
+              onMark={(name, day, record) => modify(markRunout(name, day, record))}
+            />
+          )}
           {view === "Deals" && (
             <Deals
+              receiptDeals={
+                dealReceipt ? matchedOffers([dealReceipt], offers(now), now) : undefined
+              }
               deals={matches}
               clipped={saved}
               onClip={(id) => modify(clip(id, !saved.includes(id)))}

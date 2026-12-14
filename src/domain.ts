@@ -59,7 +59,7 @@ export interface Insight extends Summary {
   lastAt: number;
 }
 
-function normalize(text: string): string {
+export function normalize(text: string): string {
   return text.normalize("NFKC").trim().replace(/\s+/gu, " ").toLowerCase();
 }
 
@@ -106,13 +106,13 @@ function favorite<T extends string | number>(choices: T[][]): T {
 }
 
 // Compare calendar days instead of 24-hour blocks, including across DST changes.
-function dayNumber(timestamp: number): number {
+export function dayNumber(timestamp: number): number {
   const date = new Date(timestamp);
   return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000;
 }
 
-function medianGap(visits: Visit[]): number | null {
-  const dates = [...new Set(visits.map((v) => dayNumber(v.purchasedAt)))];
+export function medianGap(days: number[]): number | null {
+  const dates = [...new Set(days)].sort((a, b) => b - a);
   const gaps: number[] = [];
   for (const [index, day] of dates.entries()) {
     const previous = dates[index - 1];
@@ -155,7 +155,7 @@ export function insights(receipts: readonly Receipt[], since = 0): Insight[] {
     const variant = brandLines.flat().find((i) => normalize(i.size) === sizeKey);
     if (!variant) throw new Error("Missing preferred variant");
 
-    const intervalDays = medianGap(visits);
+    const intervalDays = medianGap(visits.map((v) => dayNumber(v.purchasedAt)));
     const next = new Date(latest.purchasedAt);
     results.push({
       ...summarize(visits, since),

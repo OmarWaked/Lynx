@@ -1,10 +1,29 @@
 import { Bookmark, Check, ChevronDown, ShoppingBasket } from "lucide-react";
 import { useState } from "react";
-import { insights, type Offer, type Receipt, summarize } from "./domain.ts";
+import {
+  dayNumber,
+  insights,
+  medianGap,
+  normalize,
+  type Offer,
+  type Receipt,
+  summarize,
+} from "./domain.ts";
 import { Product } from "./Product.tsx";
 import { countLabel, money, shortDate } from "./ui.tsx";
 
-export function Pantry({ receipts, now }: { receipts: Receipt[]; now: number }) {
+export function Pantry({
+  receipts,
+  now,
+  runouts,
+  onMark,
+}: {
+  receipts: Receipt[];
+  now: number;
+  runouts: { product: string; day: number }[];
+  onMark: (name: string, day: number, record: boolean) => void;
+}) {
+  const today = dayNumber(now);
   const [days, setDays] = useState(30);
   const [expanded, setExpanded] = useState<string>();
   const start = new Date(now);
@@ -40,6 +59,11 @@ export function Pantry({ receipts, now }: { receipts: Receipt[]; now: number }) 
       {items.map((item) => {
         const open = expanded === item.name;
         const due = item.nextAt;
+        const history = runouts
+          .filter((log) => log.product === normalize(item.name))
+          .map((log) => log.day);
+        const marked = history.includes(today);
+        const interval = medianGap(history);
         return (
           <section key={item.name} className="pattern">
             <button
@@ -77,6 +101,12 @@ export function Pantry({ receipts, now }: { receipts: Receipt[]; now: number }) 
                   <span>Units per trip</span>
                   <b>{item.quantity}</b>
                 </div>
+                {days > 0 && (
+                  <div className="spread">
+                    <span>Units bought per week</span>
+                    <b>{((item.units * 7) / days).toFixed(1)}</b>
+                  </div>
+                )}
                 <div className="spread">
                   <span>Last purchase</span>
                   <b>{shortDate(item.lastAt)}</b>
@@ -85,6 +115,19 @@ export function Pantry({ receipts, now }: { receipts: Receipt[]; now: number }) 
                   <span>Estimated restock</span>
                   <b>{due ? shortDate(due) : "Need another date"}</b>
                 </div>
+                {history.length > 0 && (
+                  <div className="spread">
+                    <span>Ran out</span>
+                    <b>{interval ? `Every ${countLabel(interval, "day")}` : "1 date logged"}</b>
+                  </div>
+                )}
+                <button
+                  type="button"
+                  className="link"
+                  onClick={() => onMark(item.name, today, !marked)}
+                >
+                  {marked ? "Undo today’s entry" : "I ran out today"}
+                </button>
               </div>
             )}
           </section>
@@ -92,7 +135,8 @@ export function Pantry({ receipts, now }: { receipts: Receipt[]; now: number }) 
       })}
       <p className="note">
         Totals use the selected period. Usual purchases and restock dates use all trips. Timing
-        reflects repeat purchases and can’t measure what’s left at home.
+        reflects repeat purchases. Log when you run out on two or more dates to track the actual
+        interval separately.
       </p>
     </>
   );
@@ -102,22 +146,31 @@ export function Deals({
   deals,
   clipped,
   onClip,
+  receiptDeals,
 }: {
+  receiptDeals?: Offer[];
   deals: Offer[];
   clipped: string[];
   onClip: (id: string) => void;
 }) {
-  const [savedOnly, setSavedOnly] = useState(false);
-  const visible = deals.filter((d) => !savedOnly || clipped.includes(d.id));
+  const [filter, setFilter] = useState(receiptDeals ? "Receipt" : "Matched");
+  const visible =
+    filter === "Receipt" && receiptDeals
+      ? receiptDeals
+      : deals.filter((d) => filter !== "Saved" || clipped.includes(d.id));
   return (
     <>
       <div className="period">
-        <button type="button" aria-pressed={!savedOnly} onClick={() => setSavedOnly(false)}>
-          Matched
-        </button>
-        <button type="button" aria-pressed={savedOnly} onClick={() => setSavedOnly(true)}>
-          Saved
-        </button>
+        {(receiptDeals ? ["Receipt", "Matched", "Saved"] : ["Matched", "Saved"]).map((name) => (
+          <button
+            type="button"
+            aria-pressed={filter === name}
+            key={name}
+            onClick={() => setFilter(name)}
+          >
+            {name}
+          </button>
+        ))}
       </div>
       <p className="note">
         Sample deals for brands and sizes you’ve bought. For demonstration only.
@@ -125,7 +178,7 @@ export function Deals({
       {!visible.length && (
         <div className="empty">
           <ShoppingBasket />
-          <p>{savedOnly ? "Save a deal to find it here." : "No matching deals yet."}</p>
+          <p>{filter === "Saved" ? "Save a deal to find it here." : "No matching deals yet."}</p>
         </div>
       )}
       {visible.map((deal) => {

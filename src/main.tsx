@@ -105,6 +105,7 @@ function App() {
       <main>
         {mode !== "register" && (
           <Shopper
+            key={mode}
             scanning={scanning}
             showRegister={showRegister}
             scanIndex={scanIndex}

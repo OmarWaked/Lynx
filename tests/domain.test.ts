@@ -2,9 +2,11 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
 import {
+  dayNumber,
   type Item,
   insights,
   matchedOffers,
+  medianGap,
   type Offer,
   type Receipt,
   receiptSchema,
@@ -185,4 +187,10 @@ test("a saved offer keeps the same identity through its advertised last day", ()
     assert.ok(offers(offer.expiresAt - 1).some((entry) => entry.id === offer.id));
     assert.ok(!offers(offer.expiresAt).some((entry) => entry.id === offer.id));
   }
+});
+
+test("run-out history counts distinct local dates across daylight savings", () => {
+  assert.equal(medianGap([]), null);
+  assert.equal(medianGap([dayNumber(day(8)), dayNumber(day(8, 20))]), null);
+  assert.equal(medianGap([day(15), day(8), day(29), day(1), day(8, 20)].map(dayNumber)), 7);
 });

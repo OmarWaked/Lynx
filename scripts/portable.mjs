@@ -12,7 +12,13 @@ async function inline(pattern, tag) {
 }
 const [script, js] = await inline(/<script [^>]*src="(\/assets\/[^"]+\.js)"><\/script>/, "script");
 const [link, css] = await inline(/<link [^>]*href="(\/assets\/[^"]+\.css)"[^>]*>/, "style");
+const licenses = (await readFile(join(dir, "LICENSES.txt"), "utf8"))
+  .replaceAll("&", "&amp;")
+  .replaceAll("<", "&lt;");
 await writeFile(
   join(dir, "Lynx.html"),
-  template.replace(script, () => js).replace(link, () => css),
+  template
+    .replace(script, () => js)
+    .replace(link, () => css)
+    .replace("</body>", () => `<pre hidden>${licenses}</pre></body>`),
 );

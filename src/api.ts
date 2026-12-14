@@ -6,7 +6,7 @@ import { type Receipt, receiptSchema } from "./domain.ts";
 export const native = Capacitor.isNativePlatform();
 export const origin = native ? (localStorage.getItem("lynx.relay") ?? "") : "";
 if (origin && (new URL(origin).origin !== origin || !origin.startsWith("https://"))) {
-  throw new Error("VITE_RELAY_URL must be a trusted HTTPS origin");
+  throw new Error("The register must use a trusted HTTPS origin");
 }
 export const standalone = import.meta.env.MODE === "portable" || (native && !origin);
 const local = standalone ? createCheckout(Date.now) : null;
