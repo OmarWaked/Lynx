@@ -1,280 +1,42 @@
-# 🐾 Lynx - Your Personal Coupon Companion
+# Lynx
 
-[![iOS](https://img.shields.io/badge/iOS-18.5+-blue.svg)](https://developer.apple.com/ios/)
-[![Swift](https://img.shields.io/badge/Swift-5.0-orange.svg)](https://swift.org/)
-[![SwiftUI](https://img.shields.io/badge/SwiftUI-5.0-blue.svg)](https://developer.apple.com/xcode/swiftui/)
-[![Firebase](https://img.shields.io/badge/Firebase-12.1.0-yellow.svg)](https://firebase.google.com/)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+**One scan at checkout puts the whole receipt on your phone.** Show your Lynx pass, let the cashier scan it and watch the register confirm that the app saved every item. Your receipts become a searchable shopping history with brand preferences, estimated restock dates and deals on the sizes you actually buy.
 
-A modern, feature-rich iOS coupon and deals application built with **SwiftUI** and **Firebase**. Lynx helps users discover, save, and track the best deals while providing a seamless shopping experience.
+![The Lynx register reads a shopper QR, sends a grocery receipt, and waits for confirmation. The shopper then saves a matching offer and checks how often they buy oat milk.](docs/checkout.gif)
 
-<div align="center">
-  <img src="Lynx/Assets.xcassets/Logo.imageset/Logo.png" alt="Lynx Logo" width="200"/>
-</div>
+## Try the checkout
 
-## ✨ Features
+With [Node 26](https://nodejs.org/en/download) and npm installed, run these commands from the repository root.
 
-### 🔐 **Authentication & Security**
-- **Secure User Registration & Login** with Firebase Authentication
-- **Password Reset** functionality
-- **User Profile Management** with customizable preferences
-- **Secure Data Storage** with Firestore security rules
-
-### 🏠 **Smart Home Dashboard**
-- **Featured Deals Carousel** showcasing top offers
-- **Category-Based Browsing** for easy navigation
-- **Advanced Search** by name, brand, or category
-- **Real-time Updates** with Firebase integration
-
-### 💰 **Coupon Management**
-- **Comprehensive Coupon Database** with detailed information
-- **Barcode Display** for in-store redemption
-- **Expiration Tracking** with smart notifications
-- **Category Organization** for better discovery
-
-### 🔖 **Personalization**
-- **Bookmark System** to save favorite deals
-- **User Preferences** including dark mode support
-- **Customizable Notifications** and location services
-- **Personalized Recommendations**
-
-### 📊 **Transaction Tracking**
-- **Purchase History** with detailed records
-- **Spending Analytics** and insights
-- **Store Information** tracking
-- **Usage Statistics**
-
-### 🎨 **Modern UI/UX**
-- **Beautiful SwiftUI Interface** with smooth animations
-- **Dark Mode Support** for comfortable viewing
-- **Responsive Design** optimized for all iOS devices
-- **Accessibility Features** for inclusive design
-
-## 🚀 Quick Start
-
-### Prerequisites
-- **Xcode 15.0+** (Latest stable version recommended)
-- **iOS 18.5+** deployment target
-- **Firebase Account** for backend services
-- **Swift 5.0+** knowledge
-
-### Installation
-
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/yourusername/lynx.git
-   cd lynx
-   ```
-
-2. **Firebase Setup**
-   - Create a new project at [Firebase Console](https://console.firebase.google.com/)
-   - Add iOS app and download `GoogleService-Info.plist`
-   - Replace the placeholder file in the project
-   - Enable Authentication (Email/Password)
-   - Create Firestore database
-
-3. **Open in Xcode**
-   ```bash
-   open Lynx.xcodeproj
-   ```
-
-4. **Install Dependencies**
-   - Firebase packages are managed via Swift Package Manager
-   - Build the project to resolve dependencies
-
-5. **Run the App**
-   - Select your target device/simulator
-   - Press `Cmd + R` to build and run
-
-## 🏗️ Architecture
-
-### **MVVM Pattern**
-- **Models**: Data structures for coupons, users, and transactions
-- **Views**: SwiftUI components with modern design patterns
-- **ViewModels**: ObservableObject managers for business logic
-
-### **Key Components**
-
-```
-Lynx/
-├── 📱 LynxApp.swift                 # App entry point & configuration
-├── 🎯 ContentView.swift             # Root view with authentication flow
-├── 🏗️ Models/                      # Data models & structures
-│   ├── Coupon.swift                # Coupon data model
-│   └── UserProfile.swift           # User profile & preferences
-├── ⚙️ Managers/                    # Business logic & data management
-│   ├── AuthenticationManager.swift # User authentication & profiles
-│   ├── CouponManager.swift         # Coupon data & operations
-│   ├── StorageManager.swift        # Firebase storage operations
-│   └── FirebaseConfig.swift        # Firebase configuration
-├── 🎨 Views/                       # UI components & screens
-│   ├── Authentication/             # Login, signup, password reset
-│   ├── Home/                      # Main dashboard & search
-│   ├── Transaction/               # Purchase history & tracking
-│   ├── Bookmarked/                # Saved coupons management
-│   ├── Settings/                  # User preferences & account
-│   └── Shared/                    # Reusable components
-└── 🔧 Configuration/               # Firebase & project setup
+```sh
+npm ci
+npm run dev
 ```
 
-## 🔥 Firebase Integration
+Open [the checkout demo](http://127.0.0.1:5173). On a phone, tap **Try register** to switch sides.
 
-### **Services Used**
-- **Firebase Authentication** - User management & security
-- **Cloud Firestore** - Real-time database
-- **Firebase Storage** - Image & file storage
-- **Firebase Analytics** - Usage insights (optional)
+1. Increase **Oat milk** to two cartons. The six-item basket totals **$37.54**.
+2. Choose **Scan shopper code**. The register decodes the QR image displayed by the app. Choose **Send receipt**.
+3. Look for **Receipt saved** on the phone and **Receipt delivered** on the register. A network response alone won’t trigger that confirmation.
+4. Open **3 matching deals** and save the Oatly offer. Under **Pantry**, expand **Oat milk** to see the usual brand, size and quantity. The sample shopper typically buys two 64 fl oz cartons every seven days.
+5. Tap **I ran out today** to record an observation. After two different dates, Lynx can show how often you ran out alongside how often you bought more.
 
-### **Database Schema**
+For a **single-file demo**, run `npm run demo` and open `dist/demo/Lynx.html` in a desktop browser. It runs both sides on the same device without a server. The checkout demo includes 23 sample trips. Turn off **Include sample purchases** in shopper settings to see only the receipts you’ve collected.
 
-#### Users Collection
-```json
-{
-  "uid": "user_id",
-  "email": "user@example.com",
-  "displayName": "User Name",
-  "photoURL": "profile_photo_url",
-  "preferences": {
-    "isDarkMode": false,
-    "notificationsEnabled": true,
-    "locationEnabled": true
-  }
-}
-```
+## Choose a setup
 
-#### Coupons Collection
-```json
-{
-  "barcode": "123456789",
-  "brand": "Brand Name",
-  "category": "Category",
-  "subcategory": "Subcategory",
-  "discount": "20% OFF",
-  "expiration": "12/31/2024",
-  "imageURL": "image_url",
-  "name": "Coupon Name",
-  "terms": "Terms and conditions",
-  "discountType": true,
-  "companyName": "Company Name",
-  "companyCUID": "company_id"
-}
-```
+| To try | Start here |
+| --- | --- |
+| iPhone or Android app | [Run the native projects](docs/devices.md) with `npm run ios` or `npm run android`. Both include an on-device register. |
+| Separate phone and register | [Connect to the same HTTPS relay](docs/devices.md#connect-two-devices). Use a camera, a USB 2D scanner or a pasted code. |
+| A physical checkout key | [Wire an Arduino Uno R3](firmware/README.md). Press the button to send the basket. The light stays on once the app confirms storage. |
+| A different point of sale | [Send an itemized receipt](docs/protocol.md) with the five-endpoint JSON API. |
+| Purchase and deal logic | [See how Lynx calculates preferences and intervals](docs/insights.md). |
 
-#### Categories Collection
-```json
-{
-  "name": "Category Name",
-  "imageURL": "category_image_url"
-}
-```
+## Scope and privacy
 
-## 🎯 Key Features Implementation
+Lynx is a working checkout prototype. **Prices and coupons are examples.** The register neither takes payments nor redeems offers. The app compares purchased products, brands and pack sizes with a sample weekly circular. Restock estimates describe repeat buying. They cannot measure what remains in a household.
 
-### **Modern SwiftUI Patterns**
-- **@MainActor** for UI updates
-- **Async/Await** for modern concurrency
-- **ObservableObject** for reactive UI
-- **Environment Objects** for dependency injection
+Each QR contains a random, single-use code valid for five minutes. Anyone who has it can submit the first basket. Receipts stay in the shopper’s local IndexedDB after delivery. The relay holds pending receipts in memory for up to five minutes after submission and drops their contents on confirmation. Use a trusted test network and sample purchases. There is no merchant authentication, account sync or migration from the earlier Firebase project.
 
-### **Performance Optimizations**
-- **Lazy Loading** for large datasets
-- **Image Caching** and optimization
-- **Efficient Firebase queries** with proper indexing
-- **Memory management** with weak references
-
-### **Security Features**
-- **Firestore Security Rules** for data protection
-- **User authentication** with Firebase Auth
-- **Data validation** and sanitization
-- **Secure API calls** with proper error handling
-
-## 🛠️ Development
-
-### **Code Style**
-- **SwiftLint** compliance
-- **Consistent naming** conventions
-- **Documentation** for public APIs
-- **Error handling** best practices
-
-### **Testing**
-- **Unit Tests** for business logic
-- **UI Tests** for critical user flows
-- **Integration Tests** for Firebase operations
-
-### **Debugging**
-- **Comprehensive logging** system
-- **Firebase Debug** mode support
-- **Performance profiling** tools
-
-## 📱 Screenshots
-
-<div align="center">
-  <img src="screenshots/home.png" alt="Home Screen" width="200"/>
-  <img src="screenshots/coupons.png" alt="Coupons" width="200"/>
-  <img src="screenshots/bookmarks.png" alt="Bookmarks" width="200"/>
-  <img src="screenshots/settings.png" alt="Settings" width="200"/>
-</div>
-
-*Note: Screenshots will be added to the repository*
-
-## 🚧 Future Enhancements
-
-### **Phase 1 - Core Features**
-- [ ] **Barcode Scanner** for coupon redemption
-- [ ] **Push Notifications** for expiring deals
-- [ ] **Offline Support** with local caching
-
-### **Phase 2 - Advanced Features**
-- [ ] **Location Services** for nearby deals
-- [ ] **Social Sharing** of favorite coupons
-- [ ] **Analytics Dashboard** for users
-
-### **Phase 3 - Enterprise Features**
-- [ ] **Admin Panel** for coupon management
-- [ ] **Multi-language Support**
-- [ ] **Advanced Search Filters**
-
-## 🤝 Contributing
-
-We welcome contributions! Please see our [Contributing Guidelines](CONTRIBUTING.md) for details.
-
-### **How to Contribute**
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
-### **Development Setup**
-1. Follow the installation steps above
-2. Set up Firebase project for development
-3. Configure development environment variables
-4. Run tests to ensure everything works
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🙏 Acknowledgments
-
-- **Apple** for SwiftUI and iOS development tools
-- **Firebase** for the robust backend infrastructure
-- **SwiftUI Community** for inspiration and best practices
-- **Open Source Contributors** who made this project possible
-
-## 📞 Support
-
-- **Issues**: [GitHub Issues](https://github.com/yourusername/lynx/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/yourusername/lynx/discussions)
-- **Documentation**: [Wiki](https://github.com/yourusername/lynx/wiki)
-
-## 🌟 Star History
-
-[![Star History Chart](https://api.star-history.com/svg?repos=yourusername/lynx&type=Date)](https://star-history.com/#yourusername/lynx&Date)
-
----
-
-<div align="center">
-  <p>Made with ❤️ by the Lynx Team</p>
-  <p>If you find this project helpful, please give it a ⭐️</p>
-</div>
+[Development and tests](CONTRIBUTING.md) · [MIT license](LICENSE)
